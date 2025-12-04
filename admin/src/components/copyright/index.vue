@@ -22,7 +22,7 @@ export default {
   name: 'i-copyright',
   data() {
     return {
-      copyright: 'Copyright © 2025 西安众邦网络科技有限公司',
+      copyright: 'Copyright © 2025 上海安易云软件',
       copyrightNew: '',
     };
   },

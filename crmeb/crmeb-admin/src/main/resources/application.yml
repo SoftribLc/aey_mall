@@ -27,7 +27,7 @@ crmeb:
 
 # 配置端口
 server:
-  port: 8080
+  port: 6080
   servlet:
     context-path: /         # 访问path
   tomcat:
@@ -54,9 +54,9 @@ spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driver-class-name: com.mysql.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/single_open?serverTimezone=UTC
-    username: single_open
-    password: 111111
+    url: jdbc:mysql://8.130.160.95:3308/crmeb?serverTimezone=UTC
+    username: root
+    password: GS4RsfPWN4Yer2cW
   # quartz
   quartz:
     properties:
@@ -84,9 +84,9 @@ spring:
 
 
   redis:
-    host: 127.0.0.1 #地址
-    port: 6379 #端口
-    password: 111111
+    host: 8.130.160.95 #地址
+    port: 26739 #端口
+    password: laurus.789
     timeout: 30000 # 连接超时时间（毫秒）
     database: 6  #默认数据库
     jedis:

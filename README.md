@@ -1,46 +1,4 @@
- 
-<div align="center" >
-    <img src="https://images.gitee.com/uploads/images/2021/1109/164354_0aafe3d2_892944.gif" />
-</div>
-<div align="center">
-
-CRMEB开源商城系统Java版
-
-</div>
-
-<div align="center" >
-    <a href="http://www.crmeb.com">
-        <img src="https://img.shields.io/badge/License-apache2.0-green.svg?style=flat" />
-    </a>
-    <a href='https://gitee.com/ZhongBangKeJi/crmeb_java/members'>
-        <img src='https://gitee.com/ZhongBangKeJi/crmeb_java/badge/fork.svg?theme=dark' alt='fork'></img>
-    </a>
-   <a href='https://gitee.com/ZhongBangKeJi/crmeb_java/stargazers'>
-        <img src='https://gitee.com/ZhongBangKeJi/crmeb_java/badge/star.svg?theme=dark' alt='star'></img>
-    </a>
-</div>
-
-####
-
-<div align="center">
-
-[官网](https://www.crmeb.com/) |
-[在线体验](https://admin.java.crmeb.net) |
-[帮助文档](https://doc.crmeb.com/java/crmeb_java) |
-[技术社区](https://www.crmeb.com/ask/)
-
-[comment]: <> ([宽屏预览]&#40;https://gitee.com/ZhongBangKeJi/crmeb_java/blob/master/README.md&#41;)
-
-</div>
-
-<div align="center" >
-    <a href="https://gitee.com/ZhongBangKeJi/crmeb_java/blob/master/README.md">宽 屏 预 览</a>
-</div>
-
-<div align="center">
-    如果对您有帮助，您可以点右上角 "Star" ❤️ 支持一下 谢谢！
-</div>
-
+开源商城系统Java版
 
 ---
 ### 📖 项目介绍：
@@ -63,18 +21,6 @@ CRMEB开源商城系统Java版，是一款基于Apache-2.0协议发布的开源�
 图片魔方：一个组件，6种布局样式可选，能灵活满足使用需求。<br>
 导航跳转：不仅能跳转商城内部页面，也能根据具体的运营环境跳转小程序、H5等。<br>
 每种组件都有多种样式可选，组件细节支持自由调整。<br>
-
-#### 社区共建计划
-我们致力于打造开发者友好生态，开放源码、持续更新功能模块，并欢迎开发者提交优化建议或贡献代码。通过共享技术成果，降低行业重复造轮子成本，推动开源电商系统的可持续发展。
-
-CRMEB开源商城PHP：https://gitee.com/ZhongBangKeJi/CRMEB
-
-
-系统代码全开源无加密，独立部署、二开方便，适用于企业新零售、分销、拼团、砍价，秒杀等各种业务需求。
-
-[![](https://crmebjavasingle.oss-cn-beijing.aliyuncs.com/crmebimage/251201003.jpg)](https://www.crmeb.com/index/java_merchant)
----
-
 
 ### 系统优势
 #### 成熟稳定的架构
@@ -129,8 +75,6 @@ CRMEB开源商城PHP：https://gitee.com/ZhongBangKeJi/CRMEB
 ---
 
 ### 系统演示
-
-![](crmeb/crmebimage/demoimage/c1.jpg)
 
 管理后台：https://admin.java.crmeb.net <br>
 账号：demo<br>
