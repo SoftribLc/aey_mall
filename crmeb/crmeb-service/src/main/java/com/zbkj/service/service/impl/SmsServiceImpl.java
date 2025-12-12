@@ -5,22 +5,26 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.zbkj.common.constants.Constants;
+import com.zbkj.common.constants.OnePassConstants;
+import com.zbkj.common.constants.SmsConstants;
+import com.zbkj.common.exception.CrmebException;
+import com.zbkj.common.request.PageParamRequest;
 import com.zbkj.common.request.SmsApplyTempRequest;
 import com.zbkj.common.request.SmsModifySignRequest;
+import com.zbkj.common.sms.SmsConfig;
 import com.zbkj.common.utils.CrmebUtil;
 import com.zbkj.common.utils.RedisUtil;
 import com.zbkj.common.utils.RestTemplateUtil;
 import com.zbkj.common.utils.ValidateFormUtil;
 import com.zbkj.common.vo.MyRecord;
-import com.zbkj.common.request.PageParamRequest;
-import com.zbkj.common.constants.Constants;
-import com.zbkj.common.constants.OnePassConstants;
-import com.zbkj.common.constants.SmsConstants;
-import com.zbkj.common.exception.CrmebException;
 import com.zbkj.common.vo.OnePassLoginVo;
 import com.zbkj.common.vo.SendSmsVo;
 import com.zbkj.service.service.*;
 import com.zbkj.service.util.OnePassUtil;
+import org.dromara.sms4j.api.SmsBlend;
+import org.dromara.sms4j.api.entity.SmsResponse;
+import org.dromara.sms4j.core.factory.SmsFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +34,7 @@ import org.springframework.util.MultiValueMap;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -352,6 +357,37 @@ public class SmsServiceImpl implements SmsService {
     }
 
     /**
+     * 发送阿里公共验证码（使用SMS4J + 硬编码配置）
+     *
+     * @param phone 手机号
+     * @return Boolean
+     */
+    @Override
+    public Boolean sendAliCommonCode(String phone) {
+        ValidateFormUtil.isPhone(phone,"手机号码错误");
+        if (redisUtil.exists(SmsConstants.SMS_VALIDATE_PHONE_NUM + phone)) {
+            throw new CrmebException("您的短信发送过于频繁，请稍后再试");
+        }
+        Integer code = CrmebUtil.randomCount(111111, 999999);
+        // 获取验证码过期时间
+        String codeExpireStr = systemConfigService.getValueByKey(Constants.CONFIG_KEY_SMS_CODE_EXPIRE);
+        if (StrUtil.isBlank(codeExpireStr) || Integer.parseInt(codeExpireStr) == 0) {
+            codeExpireStr = Constants.NUM_FIVE + "";// 默认5分钟过期
+        }
+        JSONObject paramJson = new JSONObject();
+        paramJson.put("code", code);
+        Boolean result = sendAliSms(phone, SmsConfig.getTemplateCode(), paramJson.toJSONString());
+        if (result) {
+            // 验证码存入redis
+            redisUtil.set(userService.getValidateCodeRedisKey(phone), code, Long.valueOf(codeExpireStr), TimeUnit.MINUTES);
+            // 防止频繁发送，60秒内只能发送一次
+            redisUtil.set(SmsConstants.SMS_VALIDATE_PHONE_NUM + phone, 1, 60L);
+        }
+        
+        return result;
+    }
+
+    /**
      * 发送支付成功短信
      *
      * @param phone    手机号
@@ -596,5 +632,44 @@ public class SmsServiceImpl implements SmsService {
             return false;
         }
         return true;
+    }
+
+    /**
+     * 发送阿里云短信（使用SMS4J）
+     *
+     * @param phone 手机号
+     * @param templateCode 模板编码
+     * @param templateParam 模板参数(JSON字符串)
+     * @return Boolean
+     */
+    private Boolean sendAliSms(String phone, String templateCode, String templateParam) {
+        try {
+            // 获取SMS4J客户端
+            SmsBlend smsBlend = SmsFactory.getSmsBlend(SmsConfig.Ali_Config_Id);
+
+            // 解析参数
+            LinkedHashMap<String, String> messages = new LinkedHashMap<>();
+            if (StrUtil.isNotBlank(templateParam)) {
+                JSONObject paramJson = JSONObject.parseObject(templateParam);
+                paramJson.forEach((key, value) -> messages.put(key, String.valueOf(value)));
+            }
+
+            // 发送短信
+            SmsResponse response = smsBlend.sendMessage(phone, templateCode, messages);
+
+            // 检查响应结果
+            if (response == null || !response.isSuccess()) {
+                String errorMsg = response != null ? (response.getConfigId() + " - " + response.getData()) : "未知错误";
+                logger.error("阿里云短信发送失败，手机号：{}，错误信息：{}", phone, errorMsg);
+                throw new CrmebException("短信发送失败，请检查配置");
+            }
+            logger.info("阿里云短信发送成功，手机号：{}", phone);
+            return true;
+        } catch (CrmebException e) {
+            throw e;
+        } catch (Exception e) {
+            logger.error("阿里云短信发送异常，手机号：{}", phone, e);
+            throw new CrmebException("短信发送失败：" + e.getMessage());
+        }
     }
 }

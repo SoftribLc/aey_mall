@@ -1,5 +1,5 @@
 {
-    "name" : "CRMEB",
+    "name" : "AEYM",
     "appid" : "__UNI__D911EFA",
     "description" : "crmeb商城",
     "versionName" : "2.1",
@@ -208,7 +208,7 @@
         "async" : {
             "timeout" : 200000
         },
-        "title" : ""
+        "title" : "AEYM"
     },
     "plus" : {
         "statusbar" : {

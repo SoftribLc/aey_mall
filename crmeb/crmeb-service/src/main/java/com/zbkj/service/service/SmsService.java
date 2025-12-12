@@ -51,6 +51,13 @@ public interface SmsService {
     Boolean sendCommonCode(String phone);
 
     /**
+     * 发送阿里公共验证码
+     *
+     * @param phone 手机号
+     */
+    Boolean sendAliCommonCode(String phone);
+
+    /**
      * 发送支付成功短信
      * @param phone 手机号
      * @param orderNo 订单编号

@@ -120,7 +120,7 @@
 								<!-- #endif -->
 							</view>
 						</view>
-<!--						<image :src="copyImage" alt="" class='support'>-->
+						<image :src="copyImage" alt="" class='support'>
 					</view>
 				</scroll-view>
 			</view>
@@ -284,7 +284,7 @@
 					if (res.data) {
 						this.copyImage = res.data.companyImage;
 					} else {
-						// this.copyImage = `${this.urlDomain}crmebimage/perset/staticImg/support.png`;
+						this.copyImage = `${this.urlDomain}crmebimage/perset/staticImg/support.png`;
 					}
 				}).catch(err => {
 					return this.$util.Tips({

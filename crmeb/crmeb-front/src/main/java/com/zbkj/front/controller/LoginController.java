@@ -84,7 +84,8 @@ public class LoginController {
             @ApiImplicitParam(name = "phone", value = "手机号码", required = true)
     })
     public CommonResult<Object> sendCode(@RequestParam String phone) {
-        if (smsService.sendCommonCode(phone)) {
+//        if (smsService.sendCommonCode(phone)) {
+        if (smsService.sendAliCommonCode(phone)) {
             return CommonResult.success("发送成功");
         } else {
             return CommonResult.failed("发送失败");

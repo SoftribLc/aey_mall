@@ -308,6 +308,12 @@
             <artifactId>jwks-rsa</artifactId>
             <version>0.9.0</version>
         </dependency>
+        <!-- SMS 配置 -->
+        <dependency>
+            <groupId>org.dromara.sms4j</groupId>
+            <artifactId>sms4j-spring-boot-starter</artifactId>
+            <version>3.3.5</version>
+        </dependency>
 
     </dependencies>
     </dependencyManagement>
