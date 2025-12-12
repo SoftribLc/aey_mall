@@ -318,10 +318,11 @@
             <version>1.3.0</version>
         </dependency>
 
-        <!-- SMS 配置 -->
+        <!-- 阿里短信服务 -->
         <dependency>
-            <groupId>org.dromara.sms4j</groupId>
-            <artifactId>sms4j-spring-boot-starter</artifactId>
+            <groupId>com.aliyun</groupId>
+            <artifactId>alibabacloud-dysmsapi20170525</artifactId>
+            <version>4.0.7</version>
         </dependency>
 
     </dependencies>

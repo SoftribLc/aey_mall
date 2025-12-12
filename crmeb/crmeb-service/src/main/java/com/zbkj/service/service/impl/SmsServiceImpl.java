@@ -12,7 +12,7 @@ import com.zbkj.common.exception.CrmebException;
 import com.zbkj.common.request.PageParamRequest;
 import com.zbkj.common.request.SmsApplyTempRequest;
 import com.zbkj.common.request.SmsModifySignRequest;
-import com.zbkj.common.sms.SmsConfig;
+import com.zbkj.common.sms.SmsAliUtil;
 import com.zbkj.common.utils.CrmebUtil;
 import com.zbkj.common.utils.RedisUtil;
 import com.zbkj.common.utils.RestTemplateUtil;
@@ -22,9 +22,6 @@ import com.zbkj.common.vo.OnePassLoginVo;
 import com.zbkj.common.vo.SendSmsVo;
 import com.zbkj.service.service.*;
 import com.zbkj.service.util.OnePassUtil;
-import org.dromara.sms4j.api.SmsBlend;
-import org.dromara.sms4j.api.entity.SmsResponse;
-import org.dromara.sms4j.core.factory.SmsFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +31,6 @@ import org.springframework.util.MultiValueMap;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -374,9 +370,7 @@ public class SmsServiceImpl implements SmsService {
         if (StrUtil.isBlank(codeExpireStr) || Integer.parseInt(codeExpireStr) == 0) {
             codeExpireStr = Constants.NUM_FIVE + "";// 默认5分钟过期
         }
-        JSONObject paramJson = new JSONObject();
-        paramJson.put("code", code);
-        Boolean result = sendAliSms(phone, SmsConfig.getTemplateCode(), paramJson.toJSONString());
+        Boolean result = SmsAliUtil.sendCode(phone, String.valueOf(code));
         if (result) {
             // 验证码存入redis
             redisUtil.set(userService.getValidateCodeRedisKey(phone), code, Long.valueOf(codeExpireStr), TimeUnit.MINUTES);
@@ -634,42 +628,4 @@ public class SmsServiceImpl implements SmsService {
         return true;
     }
 
-    /**
-     * 发送阿里云短信（使用SMS4J）
-     *
-     * @param phone 手机号
-     * @param templateCode 模板编码
-     * @param templateParam 模板参数(JSON字符串)
-     * @return Boolean
-     */
-    private Boolean sendAliSms(String phone, String templateCode, String templateParam) {
-        try {
-            // 获取SMS4J客户端
-            SmsBlend smsBlend = SmsFactory.getSmsBlend(SmsConfig.Ali_Config_Id);
-
-            // 解析参数
-            LinkedHashMap<String, String> messages = new LinkedHashMap<>();
-            if (StrUtil.isNotBlank(templateParam)) {
-                JSONObject paramJson = JSONObject.parseObject(templateParam);
-                paramJson.forEach((key, value) -> messages.put(key, String.valueOf(value)));
-            }
-
-            // 发送短信
-            SmsResponse response = smsBlend.sendMessage(phone, templateCode, messages);
-
-            // 检查响应结果
-            if (response == null || !response.isSuccess()) {
-                String errorMsg = response != null ? (response.getConfigId() + " - " + response.getData()) : "未知错误";
-                logger.error("阿里云短信发送失败，手机号：{}，错误信息：{}", phone, errorMsg);
-                throw new CrmebException("短信发送失败，请检查配置");
-            }
-            logger.info("阿里云短信发送成功，手机号：{}", phone);
-            return true;
-        } catch (CrmebException e) {
-            throw e;
-        } catch (Exception e) {
-            logger.error("阿里云短信发送异常，手机号：{}", phone, e);
-            throw new CrmebException("短信发送失败：" + e.getMessage());
-        }
-    }
 }
